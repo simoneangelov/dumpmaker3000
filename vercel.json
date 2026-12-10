@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","outputDirectory":"dist","framework":"vite","crons":[{"path":"/api/reviews?action=cleanup","schedule":"0 7 * * *"}],"headers":[{"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"}]},{"source":"/(.*)","headers":[{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]}

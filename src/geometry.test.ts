@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {placement,nativeOutputWidth} from './geometry.ts';
+test('portrait cover crops width to square',()=>{assert.deepEqual(placement(1600,1200,1080,1080,'cover',0),{x:-180,y:0,w:1440,h:1080,clipY:0,clipH:1080})});
+test('contain preserves a whole landscape photo',()=>{const p=placement(1600,900,1080,1440,'contain',0);assert.equal(p.w,1080);assert.equal(p.h,607.5);assert.equal(p.y,416.25)});
+test('white bars clip only the inner frame',()=>{const p=placement(1200,1600,1080,1440,'cover',.125);assert.equal(p.clipY,180);assert.equal(p.clipH,1080);assert.equal(p.w,1080);assert.equal(p.h,1440)});
+test('positioning moves crop to either edge',()=>{assert.ok(placement(1600,1200,1080,1080,'cover',0,0).x===0);assert.equal(placement(1600,1200,1080,1080,'cover',0,100).x,-360)});
+
+test('maximum export avoids upscaling a landscape crop',()=>{assert.equal(nativeOutputWidth(1600,900,.75,'cover',0),675);assert.equal(nativeOutputWidth(1600,900,.75,'contain',0),1600);assert.equal(nativeOutputWidth(1200,1600,.75,'cover',0),1200)});

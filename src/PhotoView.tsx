@@ -1,0 +1,6 @@
+import {useEffect,useRef,useState} from 'react';
+import type {Photo,Slide} from './db';
+import {newSlide} from './db';
+import {ratios,type Shape} from './geometry';
+import {renderPhoto} from './render';
+export function PhotoView({photo,slide,shape='3:4',onClick,original=false}:{photo:Photo;slide?:Slide;shape?:Shape;onClick?:()=>void;original?:boolean}){const canvas=useRef<HTMLCanvasElement>(null),[error,setError]=useState('');useEffect(()=>{let disposed=false;setError('');const timer=setTimeout(()=>{renderPhoto(photo,original?{...newSlide(photo.id),fit:'contain'}:slide||{...newSlide(photo.id),fit:'cover'},{shape},480,true).then(c=>{if(!disposed&&canvas.current){canvas.current.width=c.width;canvas.current.height=c.height;canvas.current.getContext('2d')!.drawImage(c,0,0);c.width=1}}).catch(()=>{if(!disposed)setError('Preview unavailable')})},35);return()=>{disposed=true;clearTimeout(timer)}},[photo,slide,shape,original]);return <div className="photo-view" onClick={onClick} style={{aspectRatio:ratios[shape],background:slide?.color||'#eeebf2'}}><canvas role="img" aria-label={photo.name} ref={canvas} style={{width:'100%',height:'100%',display:'block'}}/>{error&&<span className="render-error">{error}</span>}</div>}
