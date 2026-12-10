@@ -64,7 +64,9 @@ Music discovery uses `/api/music` to query iTunes search and Apple's country top
 
 ## Vercel hosting and real review links
 
-This project is prepared for Vercel; it has **not been deployed** or connected to a live Blob store. No Supabase or Cloudflare account is required.
+Production is live at https://dumpmaker3000.vercel.app with a connected private Vercel Blob store. No Supabase or Cloudflare account is required. The initial deployment and live encrypted review create/read/comment/revoke flow were verified on December 10, 2026.
+
+The owner sharing key is kept locally in the gitignored `.vercel/sharing-key.txt`; the server copy is a sensitive Vercel environment variable. Keep this key private. The steps below describe how to recreate the deployment.
 
 1. Import the GitHub repository in Vercel. Use Node 22+, build command `npm run build`, output `dist`. The included `vercel.json` configures this.
 2. Create a **private** Vercel Blob store and connect it to the project. Vercel sets `BLOB_READ_WRITE_TOKEN`. Never use a `VITE_` prefix for this server secret.
@@ -80,4 +82,4 @@ The personal MVP limits each encrypted snapshot to ~3.4MB, each review to 30 sug
 
 ## Verification
 
-`npm test` covers crop geometry, arbitrary locked-slot preservation, order validation, deletion-reference cleanup, similarity filtering, upload authorization, private owner access, revocation, expiry and request bounds. Browser checks cover mobile creation, editing/date stamps, music shortlisting, multiple preview modes, separate-session friend feedback, export dimensions and backups. Actual Vercel Blob deployment and Android OS folder/gallery integration require testing after hosting setup.
+`npm test` covers crop geometry, arbitrary locked-slot preservation, order validation, deletion-reference cleanup, similarity filtering, upload authorization, private owner access, revocation, expiry and request bounds. Browser checks cover mobile creation, editing/date stamps, music shortlisting, multiple preview modes, separate-session friend feedback, export dimensions and backups. The live Vercel Blob flow has also been verified. Android OS folder/gallery integration still needs a real-device check.
