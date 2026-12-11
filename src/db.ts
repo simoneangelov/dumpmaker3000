@@ -3,7 +3,7 @@ import type {Shape} from './geometry';
 import type {Adjustments,Stamp,Song} from './model';
 import {normalizeLibrary} from './model';
 import exifr from 'exifr';
-export type Photo={id:string;name:string;blob:Blob;thumb:Blob;width:number;height:number;added:number;favorite?:boolean;captured?:string;hash?:string;mean?:number[];stack?:string;profileOnly?:boolean};
+export type Photo={id:string;name:string;blob:Blob;thumb:Blob;width:number;height:number;added:number;modified?:number;favorite?:boolean;captured?:string;hash?:string;mean?:number[];stack?:string;profileOnly?:boolean};
 export type Slide={id:string;photoId:string;fit:'cover'|'contain';border:number;color:string;x:number;y:number;locked?:boolean;note?:string;adjust?:Partial<Adjustments>;stamp?:Stamp;background?:'solid'|'blur'};
 export type Dump={id:string;name:string;caption:string;shape:Shape;slides:Slide[];created:number;bench?:string[];benchEdits?:Record<string,Slide>;target?:number;notes?:string;versions?:{id:string;name:string;slides:Slide[];shape:Shape}[];songs?:Song[];review?:{id:string;key:string;owner:string;expires:number;slideIds:string[];handled?:string[]}};
 export type Library={photos:Photo[];dumps:Dump[];profile?:{photoId:string;top:number;bottom:number}};
@@ -23,5 +23,5 @@ export async function makePhoto(file:File):Promise<Photo>{
  const thumb=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not read photo')),'image/jpeg',.88));
  const small=document.createElement('canvas');small.width=9;small.height=8;const ctx=small.getContext('2d')!;ctx.drawImage(canvas,0,0,9,8);const pixels=ctx.getImageData(0,0,9,8).data;let hash='';const mean=[0,0,0];for(let y=0;y<8;y++)for(let x=0;x<9;x++){const i=(y*9+x)*4;mean.forEach((_,c)=>mean[c]+=pixels[i+c]/72);if(x<8)hash+=(pixels[i]+pixels[i+1]+pixels[i+2])>(pixels[i+4]+pixels[i+5]+pixels[i+6])?'1':'0';}
  let captured:string|undefined;try{const exif=await exifr.parse(file,['DateTimeOriginal']);const date=exif?.DateTimeOriginal;if(date instanceof Date&&!isNaN(+date)){const pad=(n:number)=>String(n).padStart(2,'0');captured=`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;}}catch{}
- return {id:uuid(),name:file.name,blob:file,thumb,width,height,added:Date.now(),captured,hash,mean};
+ return {id:uuid(),name:file.name,blob:file,thumb,width,height,added:Date.now(),modified:file.lastModified,captured,hash,mean};
 }
