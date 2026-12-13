@@ -1,7 +1,7 @@
-export type Shape = '3:4'|'4:5'|'1:1'|'1.91:1';
+export type Shape = '3:4'|'4:5'|'1:1'|'4:3'|'1.91:1';
 // Instagram post shapes: every photo in the dump is cropped to the chosen width:height.
-export const shapes:{shape:Shape;name:string}[]=[{shape:'4:5',name:'Portrait'},{shape:'3:4',name:'Tall'},{shape:'1:1',name:'Square'},{shape:'1.91:1',name:'Wide'}];
-export const ratios: Record<Shape,number> = {'3:4':3/4,'4:5':4/5,'1:1':1,'1.91:1':1.91};
+export const shapes:{shape:Shape;name:string}[]=[{shape:'4:5',name:'Portrait'},{shape:'3:4',name:'Tall'},{shape:'1:1',name:'Square'},{shape:'4:3',name:'Landscape'},{shape:'1.91:1',name:'Wide'}];
+export const ratios: Record<Shape,number> = {'3:4':3/4,'4:5':4/5,'1:1':1,'4:3':4/3,'1.91:1':1.91};
 export function placement(sw:number,sh:number,w:number,h:number,fit:'cover'|'contain',border:number,x=50,y=50){
  const innerH=h*(1-2*border); const scale=fit==='contain'?Math.min(w/sw,innerH/sh):Math.max(w/sw,innerH/sh);
  const dw=sw*scale,dh=sh*scale;

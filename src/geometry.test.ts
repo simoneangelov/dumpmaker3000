@@ -8,3 +8,4 @@ test('positioning moves crop to either edge',()=>{assert.ok(placement(1600,1200,
 
 test('maximum export avoids upscaling a landscape crop',()=>{assert.equal(nativeOutputWidth(1600,900,.75,'cover',0),675);assert.equal(nativeOutputWidth(1600,900,.75,'contain',0),1600);assert.equal(nativeOutputWidth(1200,1600,.75,'cover',0),1200)});
 test('crop note explains which edges a post shape trims',()=>{assert.match(cropNote(4/3,'1.91:1','cover'),/4:3 landscape\. Wide posts are 1\.91:1, so Fill & crop trims the top and bottom/);assert.match(cropNote(4/3,'1:1','contain'),/bars above and below/);assert.match(cropNote(1,'1:1','cover'),/nothing is cropped/)});
+test('a 4:3 landscape photo fits the Landscape shape exactly',()=>{assert.match(cropNote(4/3,'4:3','cover'),/Landscape posts are 4:3, so it fits exactly/)});
