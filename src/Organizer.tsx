@@ -1,13 +1,11 @@
 import {useEffect,useState} from 'react';
 import {Plus,Heart,Lock,Unlock,Shuffle,GripVertical,ChevronLeft,ChevronRight,X,Check,Layers,Info,Smartphone,SlidersHorizontal,ChevronDown} from 'lucide-react';
-import {ratios,type Shape} from './geometry';
+import {ratios,shapes,type Shape} from './geometry';
 import {newSlide,uuid,type Library,type Dump,type Slide,type Photo} from './db';
 import {PhotoView} from './PhotoView';
 import {stacks,buzz,shuffleUnlocked,reorderSlides,applyOrder,cleanReferences} from './model';
 import {orderPhotos,type PhotoOrder} from './photoOrder';
 type Props={preview:()=>void;photoOrder:PhotoOrder;setPhotoOrder:(order:PhotoOrder)=>void;lib:Library;dump?:Dump;setLib:(fn:(l:Library)=>Library)=>void;edit:(id:string)=>void;notify:(s:string)=>void;upload:(where?:'lineup'|'bench')=>void};
-// Instagram post shapes: every photo in the dump is cropped to the chosen width:height.
-const shapes:{shape:Shape;name:string}[]=[{shape:'4:5',name:'Portrait'},{shape:'3:4',name:'Tall'},{shape:'1:1',name:'Square'},{shape:'1.91:1',name:'Wide'}];
 export function Organizer({preview,photoOrder,setPhotoOrder,lib,dump,setLib,edit,notify,upload}:Props){const [destination,setDestination]=useState<'lineup'|'bench'>('lineup'),[pane,setPane]=useState<'lineup'|'bench'|'bank'>('lineup'),[filter,setFilter]=useState('all'),[selected,setSelected]=useState<string[]>([]),[expanded,setExpanded]=useState<string[]>([]),[stacking,setStacking]=useState(true),[compare,setCompare]=useState(false),[target,setTarget]=useState(''),[insertAt,setInsertAt]=useState<number|null>(null),[moving,setMoving]=useState<string|null>(null),[order,setOrder]=useState(''),[filtersOpen,setFiltersOpen]=useState(false);
  useEffect(()=>{setPane('lineup');setFilter('all');setSelected([]);setInsertAt(null);setFiltersOpen(false)},[dump?.id]);
  const update=(fn:(d:Dump)=>Dump)=>setLib(l=>({...l,dumps:l.dumps.map(d=>d.id===dump?.id?fn(d):d)}));const toggle=(id:string)=>{setSelected(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);buzz()};
