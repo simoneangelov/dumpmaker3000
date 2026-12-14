@@ -40,3 +40,38 @@
 
 .dump-organizer-heading .organizer-tabs{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,340px);flex:none;padding:4px;gap:4px;border-radius:999px;background:#ece8f3;border:1px solid #e2dcec}.dump-organizer-heading .organizer-tabs button{min-height:42px;border-radius:999px;font-size:13px;font-weight:600;color:#7d7290;transition:background .15s,color .15s}.dump-organizer-heading .organizer-tabs button.active{background:#7860d9;color:white;box-shadow:0 2px 8px #7860d940}.dump-organizer-heading .organizer-tabs button.active small{opacity:.85}@media(max-width:760px){.dump-organizer-heading .organizer-tabs{width:100%}}
 .crop-note{margin-top:8px!important}
+/* Ordering mode: maybe pile on the left, the dump's order on the right */
+.ordering-open{gap:7px}
+.ordering-mode{position:fixed;inset:0;z-index:40;background:#f8f9fb;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ordering-header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;max-width:960px;width:100%;margin:0 auto 10px}
+.ordering-header h2{margin:0;font-size:20px}
+.ordering-header p{margin:3px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+.ordering-header .primary{width:auto;flex:none;position:static;margin:0;min-height:44px;padding:10px 22px;font-size:14px;border-radius:12px;box-shadow:none}
+.ordering-columns{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;max-width:960px;width:100%;margin:0 auto}
+.ordering-pile,.ordering-dump{display:flex;flex-direction:column;min-height:0;background:white;border:1px solid var(--border);border-radius:14px;padding:8px;transition:border-color .15s,box-shadow .15s}
+.ordering-columns .drop-ready{border-color:#7860d9;box-shadow:0 0 0 3px #7860d933}
+.ordering-columns h3{margin:2px 4px 8px;font-size:13px;font-weight:700}
+.ordering-columns h3 small{margin-left:4px;font-weight:500;color:var(--muted)}
+.ordering-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.ordering-pile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+.ordering-pile-tile{padding:0;border:0;min-width:0;min-height:0;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eeebf2;cursor:grab}
+.ordering-pile-tile img,.ordering-ghost img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ordering-thumb-blank{display:block;width:100%;height:100%}
+.ordering-columns .lifted{opacity:.3}
+.ordering-add{width:100%;margin-top:10px;gap:6px;flex:none}
+.ordering-add svg{flex:none}
+.ordering-empty{margin:0;padding:24px 8px;text-align:center;font-size:12px;line-height:1.4;color:var(--muted)}
+.ordering-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1 0 auto}
+.ordering-item{position:relative;display:flex;align-items:center;gap:8px;flex:1 1 0;min-height:46px;max-height:150px;padding:3px 4px;border-radius:10px;background:#f4f2f8;cursor:grab}
+.ordering-item.locked{cursor:default}
+.ordering-number{flex:none;width:20px;text-align:center;font-size:12px;font-weight:700;color:#6d52b8}
+.ordering-photo{flex:none;height:100%;max-width:calc(100% - 76px);border-radius:6px;overflow:hidden}
+.ordering-photo .photo-view{width:100%;height:100%;pointer-events:none}
+.ordering-send-back,.ordering-lock{margin-left:auto;flex:none;width:34px;height:34px;display:grid;place-items:center;color:var(--muted)}
+.ordering-send-back{padding:0;min-height:0;border-radius:999px;background:white;border:1px solid var(--border)}
+.insert-before::before,.insert-after::after{content:'';position:absolute;left:2px;right:2px;height:3px;border-radius:3px;background:#7860d9}
+.insert-before::before{top:-5px}
+.insert-after::after{bottom:-5px}
+.ordering-ghost{position:fixed;z-index:45;pointer-events:none;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 12px 30px #20193055;transform:scale(1.06) rotate(-2deg)}
+.ordering-mode.dragging,.ordering-mode.dragging *{cursor:grabbing}
+@media(min-width:720px){.ordering-pile-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.ordering-columns{gap:16px}}
