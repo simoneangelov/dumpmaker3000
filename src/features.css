@@ -156,3 +156,7 @@
 .ordering-grip{flex:none;align-self:stretch;display:grid;place-items:center;width:28px;margin-left:-2px;border-radius:8px;color:#9a8fb0;cursor:grab;touch-action:none}
 .ordering-grip:hover{background:#e9e4f5;color:#6d52b8}
 .ordering-mode.dragging .ordering-grip{cursor:grabbing}
+/* Show Staging and the dump pool in the dump's post shape. The slot sizes the photo to fit both the row's height and the space left, keeping the shape. */
+.ordering-photo-slot{flex:1 1 auto;align-self:stretch;min-width:0;container-type:size;display:flex;align-items:center}
+.ordering-item .ordering-photo-slot .ordering-photo{height:auto;max-width:none;width:min(100cqw,calc(100cqh * var(--r)));aspect-ratio:var(--r)}
+.ordering-pile-tile img{object-position:var(--pos,50% 50%)}
