@@ -11,6 +11,12 @@ export function similar(a:Photo,b:Photo){if(!a.hash||!b.hash||!a.mean||!b.mean)r
 export function stacks(photos:Photo[]){const result:Photo[][]=[];for(const p of photos){const group=result.find(g=>(p.stack&&g[0].stack===p.stack)||(!p.stack&&!g[0].stack&&similar(g[0],p)));if(group)group.push(p);else result.push([p]);}return result;}
 /** A photo is in a dump when it is in the posting order or waiting in its pool. The maybe pile doesn't count. */
 export const inDump=(d:Dump,photoId:string)=>d.slides.some(s=>s.photoId===photoId)||(d.pool||[]).includes(photoId);
+/** A photo belongs to one dump at a time. The dump that already has this photo, ignoring the dumps in `except`. */
+export const takenBy=(dumps:Dump[],photoId:string,...except:(string|undefined)[])=>dumps.find(d=>!except.includes(d.id)&&inDump(d,photoId));
+/** "2 photos are already in “Beach”, so they were left out." Empty when nothing was left out. */
+export function leftOutNote(taken:Dump[]){if(!taken.length)return '';const names=[...new Set(taken.map(d=>`“${d.name}”`))].join(', ');return taken.length===1?`1 photo is already in ${names}, so it was left out.`:`${taken.length} photos are already in ${names}, so they were left out.`;}
+/** The same file picked from the phone twice gets a new photo id, so compare the bytes with photos that are already in a dump. */
+export async function takenCopy(lib:Library,file:Blob,...except:(string|undefined)[]){let bytes:Uint8Array|undefined;for(const p of lib.photos){if(p.blob.size!==file.size)continue;const owner=takenBy(lib.dumps,p.id,...except);if(!owner)continue;bytes||=new Uint8Array(await file.arrayBuffer());const other=new Uint8Array(await p.blob.arrayBuffer());if(bytes.every((b,i)=>b===other[i]))return owner;}return undefined;}
 /** Photo bank: one stack per dump that has photos here, and the photos that aren't in any dump. A photo in several dumps is in each of their stacks. */
 export function groupByDump(photos:Photo[],dumps:Dump[]){return {stacks:dumps.map(dump=>({dump,photos:photos.filter(p=>inDump(dump,p.id))})).filter(s=>s.photos.length),loose:photos.filter(p=>!dumps.some(d=>inDump(d,p.id)))};}
 export function normalizeLibrary(lib:Library):Library{return {...lib,dumps:lib.dumps.map(d=>({...d,bench:d.bench||[],pool:d.pool||[],versions:d.versions||[],songs:d.songs||[]}))};}

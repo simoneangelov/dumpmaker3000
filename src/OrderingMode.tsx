@@ -3,7 +3,7 @@ import {Lock,Plus,Undo2} from 'lucide-react';
 import {newSlide,type Dump,type Library,type Photo} from './db';
 import {ratios} from './geometry';
 import {PhotoView} from './PhotoView';
-import {buzz,moveToWaiting,placeInPost,reorderSlides,type Waiting} from './model';
+import {buzz,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,inDump,type Waiting} from './model';
 
 type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void};
 type Zone=Waiting|'post';
@@ -31,13 +31,16 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
  // While a photo is held, stop the page from scrolling under the finger (must be a non-passive listener).
  useEffect(()=>{const stop=(e:TouchEvent)=>{if(dragRef.current)e.preventDefault()};document.addEventListener('touchmove',stop,{passive:false});return()=>document.removeEventListener('touchmove',stop)},[]);
 
+ // A maybe can end up in another dump in the meantime. Then it has to stay out of this one.
+ function blocked(photoId:string){const owner=inDump(dump,photoId)?undefined:takenBy(lib.dumps,photoId,dump.id);if(owner)notify(leftOutNote([owner]));return !!owner}
  function place(photoId:string,index:number){
+  if(blocked(photoId))return;
   if(dump.slides.length>=LIMIT){notify('A post holds up to 20 photos. Take one out of the posting order first.');return}
   const next=placeInPost(dump,photoId,index,newSlide(photoId));
   if(!next){notify(LOCKED);return}
   update(()=>next);buzz();
  }
- function wait(photoId:string,to:Waiting){if(dump.slides.find(s=>s.photoId===photoId)?.locked){notify('That photo is locked in place. Unlock it on the dump screen first.');return}update(d=>moveToWaiting(d,photoId,to));buzz()}
+ function wait(photoId:string,to:Waiting){if(to==='pool'&&blocked(photoId))return;if(dump.slides.find(s=>s.photoId===photoId)?.locked){notify('That photo is locked in place. Unlock it on the dump screen first.');return}update(d=>moveToWaiting(d,photoId,to));buzz()}
  function findTarget(x:number,y:number):Target{
   const d=dragRef.current,el=document.elementFromPoint(x,y)?.closest<HTMLElement>('[data-zone]');
   if(!el||!d)return null;
