@@ -130,3 +130,8 @@
 @media(hover:hover){.dump-stack:hover .dump-stack-photo:nth-last-child(2 of .dump-stack-photo){transform:rotate(7deg)}.dump-stack:hover .dump-stack-photo:nth-last-child(3 of .dump-stack-photo){transform:rotate(-7deg)}}
 @media(max-width:760px){.dump-stack-open{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.dump-stack-photo{transition:none}}
+/* Add photos: photos another dump already has, shown but not selectable */
+.taken-photos{margin-top:28px;padding-top:18px;border-top:1px solid var(--border)}
+.taken-photos h3{margin:0 0 14px;font-size:15px}
+.taken-photos h3 small{margin-left:4px;font-weight:500;color:var(--muted)}
+.photo-card.taken .photo-click{opacity:.4;cursor:not-allowed}
