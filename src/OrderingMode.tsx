@@ -38,7 +38,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props
  const tile=(p:Photo,from:Waiting)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in the posting order`:`Add ${p.name} to the end of the posting order`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,from,slide?.id)}} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
  const ready=(z:string)=>target?.zone===z?' drop-ready':'';
  return <div className={'ordering-mode'+(drag?' dragging':'')} role="dialog" aria-modal="true" aria-label="Ordering mode" onContextMenu={e=>e.preventDefault()}>
-  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. Tap a photo in the posting order to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
+  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. In the posting order, drag the handle to reorder, or tap a photo to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
   <div className="ordering-columns">
    <div className="ordering-left">
     <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Dump pool">

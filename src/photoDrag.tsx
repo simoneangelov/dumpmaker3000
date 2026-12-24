@@ -19,7 +19,7 @@ export function useFullScreen(close:()=>void){useEffect(()=>{const prev=document
 /** Drag photos between elements marked `data-zone`. In the 'post' zone, items marked `data-slide-id` give the drop position. */
 export function usePhotoDrag(onDrop:(drag:Drag,target:NonNullable<Target>)=>void){
  const [drag,setDrag]=useState<Drag|null>(null),[target,setTarget]=useState<Target>(null);
- const dragRef=useRef<Drag|null>(null),targetRef=useRef<Target>(null),pending=useRef<{timer:number;x:number;y:number;start:()=>void}|null>(null),suppressClick=useRef(false);
+ const dragRef=useRef<Drag|null>(null),targetRef=useRef<Target>(null),pending=useRef<{timer:number;x:number;y:number;start:()=>void;now:boolean}|null>(null),suppressClick=useRef(false);
  // While a photo is held, stop the page from scrolling under the finger (must be a non-passive listener).
  useEffect(()=>{const stop=(e:TouchEvent)=>{if(dragRef.current)e.preventDefault()};document.addEventListener('touchmove',stop,{passive:false});return()=>document.removeEventListener('touchmove',stop)},[]);
  function findTarget(x:number,y:number):Target{
@@ -40,19 +40,19 @@ export function usePhotoDrag(onDrop:(drag:Drag,target:NonNullable<Target>)=>void
   dragRef.current=null;targetRef.current=null;setDrag(null);setTarget(null);
  }
  useEffect(()=>{
-  const move=(e:PointerEvent)=>{const p=pending.current;if(p&&!dragRef.current&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>SLOP){if(e.pointerType==='mouse')p.start();else{clearTimeout(p.timer);pending.current=null}}const d=dragRef.current;if(d){d.x=e.clientX;d.y=e.clientY;setDrag({...d})}};
+  const move=(e:PointerEvent)=>{const p=pending.current;if(p&&!dragRef.current&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>SLOP){if(e.pointerType==='mouse'||p.now)p.start();else{clearTimeout(p.timer);pending.current=null}}const d=dragRef.current;if(d){d.x=e.clientX;d.y=e.clientY;setDrag({...d})}};
   const end=(commit:boolean)=>()=>{if(pending.current){clearTimeout(pending.current.timer);pending.current=null}if(dragRef.current)finish(commit)};
   const up=end(true),cancel=end(false);
   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel);
   return()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel)};
  });
- /** Touch: hold briefly to pick a photo up, so a quick swipe still scrolls. Mouse: drag right away. */
- function hold(e:ReactPointerEvent<HTMLElement>,photo:Photo,from:string,slideId?:string){
+ /** Touch: hold briefly to pick a photo up, so a quick swipe still scrolls. Mouse, or a drag handle (`now`): drag as soon as it moves. */
+ function hold(e:ReactPointerEvent<HTMLElement>,photo:Photo,from:string,slideId?:string,now=false){
   if(e.button!==0||(e.target as HTMLElement).closest('.ordering-send-back'))return;
   suppressClick.current=false;
   const size=Math.min(96,e.currentTarget.getBoundingClientRect().width);
   const start=()=>{if(!pending.current)return;clearTimeout(pending.current.timer);const d={photo,slideId,from,x:pending.current.x,y:pending.current.y,size};pending.current=null;dragRef.current=d;setDrag(d);buzz()};
-  pending.current={timer:e.pointerType==='mouse'?0:window.setTimeout(start,HOLD_MS),x:e.clientX,y:e.clientY,start};
+  pending.current={timer:e.pointerType==='mouse'||now?0:window.setTimeout(start,HOLD_MS),x:e.clientX,y:e.clientY,start,now};
  }
  /** False for the click that ends a drag. */
  const tapped=()=>{if(suppressClick.current){suppressClick.current=false;return false}return true};

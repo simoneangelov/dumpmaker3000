@@ -156,3 +156,7 @@
 .dump-stack-thumb .photo-view canvas{object-fit:cover!important}
 .ordering-item .ordering-photo{padding:0;min-width:0;min-height:0}
 .modal-backdrop:has(.editor-modal){z-index:45} /* above ordering mode */
+/* Posting order: a drag handle that picks the row up straight away, by mouse or touch */
+.ordering-grip{flex:none;align-self:stretch;display:grid;place-items:center;width:28px;margin-left:-2px;border-radius:8px;color:#9a8fb0;cursor:grab;touch-action:none}
+.ordering-grip:hover{background:#e9e4f5;color:#6d52b8}
+.ordering-mode.dragging .ordering-grip{cursor:grabbing}
