@@ -22,10 +22,10 @@ npm run preview
 
 ## Included
 
-- Multiple dumps, a shared photo library, and an unassigned “maybe” pile.
+- Multiple dumps and a shared photo library.
 - Multiple-image import; unsupported images report an error.
 - Any number of photos per dump. Added photos go to the dump pool; ordering mode fills the posting order (what previews and exports use), which holds up to 20. Stable slide IDs, desktop drag ordering and mobile-accessible move buttons.
-- A photo belongs to one dump at a time: photos another dump already has cannot be added again (maybe piles do not count).
+- A photo belongs to one dump at a time: photos another dump already has cannot be added again.
 - Move selected photos between dumps, individual replacement, cover/contain, crop positioning, adjustable white/black bars, and batch framing.
 - 3:4, 4:5, square and landscape output; swipeable feed and profile-grid previews.
 - Maximum-resolution or untouched-original exports, with no smaller-size option; numbered folders, ZIP downloads and native file sharing where supported.
@@ -53,7 +53,7 @@ The host should serve unknown GET navigation routes as `index.html`. The POST sh
 
 ## December workflow update
 
-The app now includes an All photos view, a per-dump dump pool, posting order and maybe pile, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, target counts, arbitrary locked positions, shuffle, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain shuffle and manual reordering; explicit version restoration restores that saved state.
+The app now includes an All photos view, a per-dump dump pool and posting order, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, target counts, arbitrary locked positions, shuffle, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain shuffle and manual reordering; explicit version restoration restores that saved state.
 
 Previews include swipe, strip, contact sheet, profile, contextual feed, slideshow, version comparison and light/dark backgrounds. Profile previews use an optional locally stored screenshot: manually select the vertical extent of a three-column, three-row grid. Cover tryouts use lineup and bench photos. No Instagram API or account access is needed. Existing feed neighbors are placeholders.
 
