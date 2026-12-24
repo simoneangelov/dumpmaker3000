@@ -3,7 +3,7 @@ import {Plus,Undo2} from 'lucide-react';
 import {newSlide,type Dump,type Library,type Photo} from './db';
 import {PostList} from './PostList';
 import {DragGhost,Thumb,useFullScreen,usePhotoDrag} from './photoDrag';
-import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,DUMP_LIMIT,LOCKED_SHIFT,LOCKED_PHOTO,type Waiting} from './model';
+import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,POST_LIMIT,POST_FULL,LOCKED_SHIFT,LOCKED_PHOTO,type Waiting} from './model';
 
 type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void};
 
@@ -23,7 +23,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
  function blocked(photoId:string){const owner=inDump(dump,photoId)?undefined:takenBy(lib.dumps,photoId,dump.id);if(owner)notify(leftOutNote([owner]));return !!owner}
  function place(photoId:string,index:number){
   if(blocked(photoId))return;
-  if(dump.slides.length>=DUMP_LIMIT){notify('A post holds up to 20 photos. Take one out of the posting order first.');return}
+  if(dump.slides.length>=POST_LIMIT){notify(POST_FULL);return}
   const next=placeInPost(dump,photoId,index,newSlide(photoId));
   if(!next){notify(LOCKED_SHIFT);return}
   update(()=>next);buzz();
@@ -56,7 +56,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
     </section>
    </div>
    <section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="Posting order">
-    <h3>Posting order <small>{dump.slides.length}/{DUMP_LIMIT}</small></h3>
+    <h3>Posting order <small>{dump.slides.length}/{POST_LIMIT}</small></h3>
     <div className="ordering-scroll">
      {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} takeOut={id=>wait(id,'pool')} takeOutLabel={n=>`Take photo ${n} out of the posting order`} icon={<Undo2 size={15}/>}/>
      :<p className="ordering-empty">Drag photos here in the order you'll post them, or tap one on the left.</p>}
