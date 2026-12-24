@@ -7,7 +7,7 @@ import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,
 
 type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void};
 
-/** Full-screen ordering view. Left: the photo pool (every photo meant for this dump, in no order) with the maybe pile under it. Right: the posting order. */
+/** Full-screen ordering view. Left: the dump pool (every photo meant for this dump, in no order) with the maybe pile under it. Right: the posting order. */
 export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
  const [flash,setFlash]=useState('');
  const photo=(id:string)=>lib.photos.find(p=>p.id===id);
@@ -38,11 +38,11 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
  const tile=(p:Photo,from:Waiting)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in the posting order`:`Add ${p.name} to the end of the posting order`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,from,slide?.id)}} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
  const ready=(z:string)=>target?.zone===z?' drop-ready':'';
  return <div className={'ordering-mode'+(drag?' dragging':'')} role="dialog" aria-modal="true" aria-label="Ordering mode" onContextMenu={e=>e.preventDefault()}>
-  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. Numbered photos in the pool are already placed.</p></div><button className="primary" onClick={close}>Done</button></header>
+  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. Numbered photos in the dump pool are already placed.</p></div><button className="primary" onClick={close}>Done</button></header>
   <div className="ordering-columns">
    <div className="ordering-left">
-    <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Photo pool">
-     <h3>Photo pool <small>{pool.length}</small></h3>
+    <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Dump pool">
+     <h3>Dump pool <small>{pool.length}</small></h3>
      <div className="ordering-scroll">
       {pool.length?<div className="ordering-pile-grid">{pool.map(p=>tile(p,'pool'))}</div>:<p className="ordering-empty">No photos in this dump yet.</p>}
       <button className="secondary ordering-add" onClick={addPhotos}><Plus size={16}/>Add photos</button>

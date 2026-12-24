@@ -6,7 +6,7 @@ import {PhotoView} from './PhotoView';
 import type {Drag,Target} from './photoDrag';
 
 type Props={dump:Dump;photos:Photo[];drag:Drag|null;target:Target;flash:string;hold:(e:ReactPointerEvent<HTMLElement>,p:Photo,from:string,slideId?:string)=>void;takeOut:(photoId:string)=>void;takeOutLabel:(n:number)=>string;icon:ReactNode};
-/** The dump's posting order as a numbered vertical list, shared by ordering mode and the add photos view. */
+/** The dump's posting order as a numbered vertical list. */
 export function PostList({dump,photos,drag,target,flash,hold,takeOut,takeOutLabel,icon}:Props){
  const photo=(id:string)=>photos.find(p=>p.id===id);
  const slides=dump.slides.filter(s=>photo(s.photoId)),others=slides.filter(s=>s.id!==drag?.slideId);
