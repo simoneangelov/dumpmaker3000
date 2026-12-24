@@ -9,25 +9,25 @@ import {renderPhoto,pristine} from './render';
 export {renderPhoto} from './render';
 export const toBlob=(canvas:HTMLCanvasElement,quality=.98)=>new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Image export failed')),'image/jpeg',quality));
 export function download(blob:Blob,name:string){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-export type ExportQuality='instagram'|'maximum'|'originals';
+export type ExportQuality='maximum'|'originals';
 /** Photos from phones often use colors outside sRGB. Editing those in an sRGB canvas would dull them. */
 async function hasWideColor(blob:Blob){try{const icc=await exifr.parse(blob,{tiff:false,xmp:false,icc:true});return /P3|2020|Adobe RGB|ProPhoto/i.test(icc?.ProfileDescription||'')}catch{return false}}
-async function renderEdited(photo:Photo,slide:Slide,dump:Dump,width:number,maximum:boolean){
- const canvas=await renderPhoto(photo,slide,dump,width,false,maximum&&await hasWideColor(photo.blob)?'display-p3':'srgb');
- const size=[canvas.width,canvas.height] as const,blob=await toBlob(canvas,maximum?1:.98);canvas.width=canvas.height=1;
+async function renderEdited(photo:Photo,slide:Slide,dump:Dump,width:number){
+ const canvas=await renderPhoto(photo,slide,dump,width,false,await hasWideColor(photo.blob)?'display-p3':'srgb');
+ const size=[canvas.width,canvas.height] as const,blob=await toBlob(canvas,1);canvas.width=canvas.height=1;
  const exif=exifForEdit(new Uint8Array(await photo.blob.arrayBuffer()),...size);
  return exif?insertExif(new Uint8Array(await blob.arrayBuffer()),exif):blob;
 }
 /** `reduced` lists files that had to be made smaller than full resolution for this browser. */
-export async function exportDump(lib:Library,dump:Dump,quality:ExportQuality='instagram'){
+export async function exportDump(lib:Library,dump:Dump,quality:ExportQuality='maximum'){
  const files:File[]=[],reduced:string[]=[];
  for(const [i,s] of dump.slides.entries()){
   const p=lib.photos.find(p=>p.id===s.photoId)!,stem=`${String(i+1).padStart(2,'0')}-${dump.name.replace(/[^a-z0-9]/gi,'-')}`;
-  if(quality==='originals'||(quality==='maximum'&&pristine(p,s,dump))){files.push(new File([p.blob],stem+'.'+(p.name.split('.').pop()||'jpg'),{type:p.blob.type}));continue}
-  const maximum=quality==='maximum',ratio=ratios[dump.shape],full=maximum?nativeOutputWidth(p.width,p.height,ratio,s.fit,s.border,s.adjust?.rotate,s.adjust?.straighten):1080;
+  if(quality==='originals'||pristine(p,s,dump)){files.push(new File([p.blob],stem+'.'+(p.name.split('.').pop()||'jpg'),{type:p.blob.type}));continue}
+  const ratio=ratios[dump.shape],full=nativeOutputWidth(p.width,p.height,ratio,s.fit,s.border,s.adjust?.rotate,s.adjust?.straighten);
   let width=canvasWidth(full,ratio),data:Blob|Uint8Array<ArrayBuffer>|undefined;
   // A phone can run out of memory on a big photo. Try smaller sizes, so one photo can't stop the whole export.
-  while(!data)try{data=await renderEdited(p,s,dump,width,maximum)}catch(e){if(width<=1080)throw e;width=Math.max(1080,Math.round(width*.7))}
+  while(!data)try{data=await renderEdited(p,s,dump,width)}catch(e){if(width<=1080)throw e;width=Math.max(1080,Math.round(width*.7))}
   const name=stem+'.jpg';if(width<full)reduced.push(name);files.push(new File([data],name,{type:'image/jpeg'}));
  }
  return {files,reduced};
