@@ -24,7 +24,7 @@ npm run preview
 
 - Multiple dumps and a shared photo library.
 - Multiple-image import; unsupported images report an error.
-- Any number of photos per dump. Added photos go to the dump pool; ordering mode fills the posting order (what previews and exports use), which holds up to 20. Stable slide IDs, desktop drag ordering and mobile-accessible move buttons.
+- Any number of photos per dump. Added photos go to the dump pool; ordering mode fills Staging, the posting order (what previews and exports use), which holds up to 20. Stable slide IDs, desktop drag ordering and mobile-accessible move buttons.
 - A photo belongs to one dump at a time: photos another dump already has cannot be added again.
 - Move selected photos between dumps, individual replacement, cover/contain, crop positioning, adjustable white/black bars, and batch framing.
 - 3:4, 4:5, square and landscape output; swipeable feed and profile-grid previews.
@@ -53,9 +53,9 @@ The host should serve unknown GET navigation routes as `index.html`. The POST sh
 
 ## December workflow update
 
-The app now includes an All photos view, a per-dump dump pool and posting order, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, target counts, arbitrary locked positions, shuffle, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain shuffle and manual reordering; explicit version restoration restores that saved state.
+The app now includes an All photos view, a per-dump dump pool and Staging, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, arbitrary locked positions, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain manual reordering; explicit version restoration restores that saved state.
 
-Previews include swipe, strip, contact sheet, profile, contextual feed, slideshow, version comparison and light/dark backgrounds. Profile previews use an optional locally stored screenshot: manually select the vertical extent of a three-column, three-row grid. Cover tryouts use lineup and bench photos. No Instagram API or account access is needed. Existing feed neighbors are placeholders.
+Previews include swipe, strip, contact sheet, profile, contextual feed, slideshow, version comparison and light/dark backgrounds. Profile previews use an optional locally stored screenshot: manually select the vertical extent of a three-column, three-row grid. Cover tryouts use the dump's photos. No Instagram API or account access is needed. Existing feed neighbors are placeholders.
 
 Visual edits include light/tone/color controls, average-RGB color matching, grain, horizontal sharpening, vignette, rotation, flips, straightening, solid/custom/average-color/blurred borders, and date stamps with custom or EXIF dates. Four stamp styles, color, formats, optional time and glow are supported. Caption notes are private planning text; they are not embedded in photos or automatically transferred to Instagram. Hold the original button for an unedited comparison. Everything runs locally, with no AI provider.
 

@@ -17,7 +17,7 @@ export function PostShape({shape,onChange}:{shape:Shape;onChange:(shape:Shape)=>
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key)};
  },[open]);
  return <div className="post-shape" ref={root}>
-  <button ref={button} className={'secondary post-shape-button'+(open?' open':'')} aria-expanded={open} aria-controls="post-shape-options" onClick={()=>setOpen(o=>!o)}><span>Post shape: <strong>{name}</strong></span><ChevronDown size={15} className="filters-chevron"/></button>
+  <button ref={button} className={'secondary post-shape-button'+(open?' open':'')} aria-expanded={open} aria-controls="post-shape-options" onClick={()=>setOpen(o=>!o)}><span>Post shape: <strong>{name}</strong></span><ChevronDown size={15} className="post-shape-chevron"/></button>
   {open&&<div className="post-shape-options" id="post-shape-options" role="group" aria-label="Post shape">{shapes.map(s=><button key={s.shape} aria-pressed={s.shape===shape} className={s.shape===shape?'current':''} title={`${s.name} (${s.shape}): every photo is cropped to this shape`} onClick={()=>{onChange(s.shape);close()}}><span className="shape-slot"><Swatch shape={s.shape}/></span><span>{s.name}<small>{s.shape}</small></span></button>)}</div>}
  </div>;
 }

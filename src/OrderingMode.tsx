@@ -7,7 +7,7 @@ import {buzz,moveToPool,placeInPost,reorderSlides,POST_LIMIT,POST_FULL,LOCKED_SH
 
 type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void;edit:(key:string)=>void};
 
-/** Full-screen ordering view. Left: the dump pool (every photo meant for this dump, in no order). Right: the posting order. */
+/** Full-screen ordering view. Left: the dump pool (every photo meant for this dump, in no order). Right: the posting order, called Staging on screen. */
 export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props){
  const [flash,setFlash]=useState('');
  const photo=(id:string)=>lib.photos.find(p=>p.id===id);
@@ -31,10 +31,10 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props
   else{const next=reorderSlides(dump.slides,d.slideId,t.index!);if(next===dump.slides)notify(LOCKED_SHIFT);else{update(x=>({...x,slides:next}));buzz()}}
  });
  const showInPost=(id:string)=>{document.querySelector(`[data-photo-id="${id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});setFlash(id);setTimeout(()=>setFlash(f=>f===id?'':f),900)};
- const tile=(p:Photo)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in the posting order`:`Add ${p.name} to the end of the posting order`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,'pool',slide?.id)}} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
+ const tile=(p:Photo)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in Staging`:`Add ${p.name} to the end of Staging`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,'pool',slide?.id)}} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
  const ready=(z:string)=>target?.zone===z?' drop-ready':'';
  return <div className={'ordering-mode'+(drag?' dragging':'')} role="dialog" aria-modal="true" aria-label="Ordering mode" onContextMenu={e=>e.preventDefault()}>
-  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. In the posting order, drag the handle to reorder, or tap a photo to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
+  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into Staging, or tap it to add it to the end. In Staging, drag the handle to reorder, or tap a photo to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
   <div className="ordering-columns">
    <div className="ordering-left">
     <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Dump pool">
@@ -45,10 +45,10 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props
      </div>
     </section>
    </div>
-   <section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="Posting order">
-    <h3>Posting order <small>{dump.slides.length}/{POST_LIMIT}</small></h3>
+   <section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="Staging">
+    <h3>Staging <small>{dump.slides.length}/{POST_LIMIT}</small></h3>
     <div className="ordering-scroll">
-     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} edit={id=>{if(tapped())edit(id)}} takeOut={id=>unplace(id)} takeOutLabel={n=>`Take photo ${n} out of the posting order`} icon={<Undo2 size={15}/>}/>
+     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} edit={id=>{if(tapped())edit(id)}} takeOut={id=>unplace(id)} takeOutLabel={n=>`Take photo ${n} out of Staging`} icon={<Undo2 size={15}/>}/>
      :<p className="ordering-empty">Drag photos here in the order you'll post them, or tap one on the left.</p>}
     </div>
    </section>
