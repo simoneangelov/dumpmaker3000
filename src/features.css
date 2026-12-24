@@ -138,7 +138,7 @@
 .ordering-columns h4 small{margin-left:4px;font-weight:500}
 .add-taken h4{max-width:101px}
 .ordering-pile-tile.taken{cursor:not-allowed}
-.ordering-pile-tile.taken img{opacity:.3;filter:grayscale(1)}
+.ordering-pile-tile.taken img{opacity:.55;filter:grayscale(.5)}
 .add-unplaced{flex:none}
 .add-unplaced .ordering-item,.ordering-dump[data-zone=maybe] .ordering-item{flex:none;height:72px}
 .add-row-photo{aspect-ratio:1}
