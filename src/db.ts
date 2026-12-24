@@ -6,7 +6,7 @@ import exifr from 'exifr';
 export type Photo={id:string;name:string;blob:Blob;thumb:Blob;width:number;height:number;added:number;modified?:number;captured?:string;hash?:string;mean?:number[];stack?:string;profileOnly?:boolean};
 export type Slide={id:string;photoId:string;fit:'cover'|'contain';border:number;color:string;x:number;y:number;locked?:boolean;note?:string;adjust?:Partial<Adjustments>;stamp?:Stamp;background?:'solid'|'blur'};
 /** `bench` is the old maybe pile. Only old libraries and backups have it; normalizeLibrary moves it into `pool`. `benchEdits` holds the edits of photos outside the posting order. */
-export type Dump={id:string;name:string;caption:string;shape:Shape;slides:Slide[];created:number;bench?:string[];pool?:string[];benchEdits?:Record<string,Slide>;target?:number;notes?:string;versions?:{id:string;name:string;slides:Slide[];shape:Shape}[];songs?:Song[];review?:{id:string;key:string;owner:string;expires:number;slideIds:string[];handled?:string[]}};
+export type Dump={id:string;name:string;caption:string;shape:Shape;slides:Slide[];created:number;bench?:string[];pool?:string[];benchEdits?:Record<string,Slide>;notes?:string;versions?:{id:string;name:string;slides:Slide[];shape:Shape}[];songs?:Song[];review?:{id:string;key:string;owner:string;expires:number;slideIds:string[];handled?:string[]}};
 export type Library={photos:Photo[];dumps:Dump[];profile?:{photoId:string;top:number;bottom:number}};
 export const uuid=()=>crypto.randomUUID();
 export const newSlide=(photoId:string):Slide=>({id:uuid(),photoId,fit:'cover',border:0,color:'#ffffff',x:50,y:50});
