@@ -52,7 +52,7 @@ The host should serve unknown GET navigation routes as `index.html`. The POST sh
 
 ## December workflow update
 
-The app now includes a photo bank, per-dump bench, favorites, optional similarity stacks (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, target counts, arbitrary locked positions, shuffle, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain shuffle and manual reordering; explicit version restoration restores that saved state.
+The app now includes a photo bank, per-dump bench, favorites, one expandable stack per dump in the photo bank, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, target counts, arbitrary locked positions, shuffle, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain shuffle and manual reordering; explicit version restoration restores that saved state.
 
 Previews include swipe, strip, contact sheet, profile, contextual feed, slideshow, version comparison and light/dark backgrounds. Profile previews use an optional locally stored screenshot: manually select the vertical extent of a three-column, three-row grid. Cover tryouts use lineup and bench photos. No Instagram API or account access is needed. Existing feed neighbors are placeholders.
 
