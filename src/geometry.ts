@@ -7,7 +7,16 @@ export function placement(sw:number,sh:number,w:number,h:number,fit:'cover'|'con
  const dw=sw*scale,dh=sh*scale;
  return {x:(w-dw)*x/100,y:h*border+(innerH-dh)*y/100,w:dw,h:dh,clipY:h*border,clipH:innerH};
 }
-export function nativeOutputWidth(width:number,height:number,ratio:number,fit:'cover'|'contain',border:number,rotation=0,straighten=0){const [w,h]=rotation%180?[height,width]:[width,height];const framed=h*ratio/(1-2*border);const zoom=1+Math.abs(Math.sin(straighten*Math.PI/180))*.7;return Math.max(1,Math.round((fit==='contain'?Math.max(w,framed):Math.min(w,framed))/zoom));}
+/** At full size, moves the photo onto whole pixels. A fraction of a pixel off, the browser blends neighboring pixels and softens it. */
+export function wholePixels(p:ReturnType<typeof placement>,sw:number,sh:number):ReturnType<typeof placement>{
+ if(Math.abs(p.w-sw)>1.5||Math.abs(p.h-sh)>1.5)return p;
+ const x=Math.round(p.x),y=Math.round(p.y),fits=sh<=p.clipH+1;
+ // The bars end on whole pixels too, without shaving a row off a photo that fits between them.
+ const top=Math.round(p.clipY),bottom=Math.round(p.clipY+p.clipH),clipY=fits?Math.min(top,y):top,clipH=(fits?Math.max(bottom,y+sh):bottom)-clipY;
+ return {x,y,w:sw,h:sh,clipY,clipH};
+}
+/** Rounds so a crop never needs more pixels than the photo has, and a whole photo never gets fewer. */
+export function nativeOutputWidth(width:number,height:number,ratio:number,fit:'cover'|'contain',border:number,rotation=0,straighten=0){const [w,h]=rotation%180?[height,width]:[width,height];const framed=h*ratio/(1-2*border);const zoom=1+Math.abs(Math.sin(straighten*Math.PI/180))*.7;return Math.max(1,fit==='contain'?Math.ceil(Math.max(w,framed)/zoom-1e-6):Math.floor(Math.min(w,framed)/zoom+1e-6));}
 /** The largest canvas we ask a browser for. Big enough for an edited 48MP phone photo. */
 export const MAX_SIDE=16384,MAX_PIXELS=8192*8192;
 /** Narrows an export so its canvas stays within those limits. */
