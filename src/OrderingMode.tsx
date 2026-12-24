@@ -5,10 +5,10 @@ import {PostList} from './PostList';
 import {DragGhost,Thumb,useFullScreen,usePhotoDrag} from './photoDrag';
 import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,POST_LIMIT,POST_FULL,LOCKED_SHIFT,LOCKED_PHOTO,type Waiting} from './model';
 
-type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void};
+type Props={lib:Library;dump:Dump;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;addPhotos:()=>void;edit:(key:string)=>void};
 
 /** Full-screen ordering view. Left: the dump pool (every photo meant for this dump, in no order) with the maybe pile under it. Right: the posting order. */
-export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
+export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props){
  const [flash,setFlash]=useState('');
  const photo=(id:string)=>lib.photos.find(p=>p.id===id);
  const slides=dump.slides.filter(s=>photo(s.photoId));
@@ -38,7 +38,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
  const tile=(p:Photo,from:Waiting)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in the posting order`:`Add ${p.name} to the end of the posting order`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,from,slide?.id)}} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
  const ready=(z:string)=>target?.zone===z?' drop-ready':'';
  return <div className={'ordering-mode'+(drag?' dragging':'')} role="dialog" aria-modal="true" aria-label="Ordering mode" onContextMenu={e=>e.preventDefault()}>
-  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. Numbered photos in the dump pool are already placed.</p></div><button className="primary" onClick={close}>Done</button></header>
+  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into the posting order, or tap it to add it to the end. Tap a photo in the posting order to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
   <div className="ordering-columns">
    <div className="ordering-left">
     <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Dump pool">
@@ -58,7 +58,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos}:Props){
    <section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="Posting order">
     <h3>Posting order <small>{dump.slides.length}/{POST_LIMIT}</small></h3>
     <div className="ordering-scroll">
-     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} takeOut={id=>wait(id,'pool')} takeOutLabel={n=>`Take photo ${n} out of the posting order`} icon={<Undo2 size={15}/>}/>
+     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} edit={id=>{if(tapped())edit(id)}} takeOut={id=>wait(id,'pool')} takeOutLabel={n=>`Take photo ${n} out of the posting order`} icon={<Undo2 size={15}/>}/>
      :<p className="ordering-empty">Drag photos here in the order you'll post them, or tap one on the left.</p>}
     </div>
    </section>

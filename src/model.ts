@@ -36,6 +36,15 @@ export const dumpSize=(d:Dump)=>d.slides.length+(d.pool||[]).length;
 export function addToDump(d:Dump,photoIds:string[]):Dump{const pool=[...new Set([...(d.pool||[]),...photoIds])].filter(id=>!d.slides.some(s=>s.photoId===id));return {...d,pool,bench:(d.bench||[]).filter(id=>!photoIds.includes(id))};}
 /** Switch to a saved posting order. Photos it doesn't use wait in the pool, keeping their edits. */
 export function restoreOrder(d:Dump,slides:Slide[],shape:Dump['shape']):Dump{const used=new Set(slides.map(s=>s.photoId)),out=d.slides.filter(s=>!used.has(s.photoId));return {...d,slides,shape,pool:[...out.map(s=>s.photoId),...(d.pool||[]).filter(id=>!used.has(id))],bench:(d.bench||[]).filter(id=>!used.has(id)),benchEdits:{...d.benchEdits,...Object.fromEntries(out.map(s=>[s.photoId,s]))}};}
+type Fresh=(photoId:string)=>Slide;
+/** What the editor opens. The key is a slide id in the posting order, or a photo id in the dump pool. */
+export function editableSlide(d:Dump,key:string,fresh:Fresh):Slide|undefined{return d.slides.find(s=>s.id===key)||((d.pool||[]).includes(key)?d.benchEdits?.[key]||fresh(key):undefined);}
+/** Edits made in the pool wait in `benchEdits`, so they come along when the photo is placed. */
+export function patchEdit(d:Dump,key:string,patch:Partial<Slide>,fresh:Fresh):Dump{if(d.slides.some(s=>s.id===key))return {...d,slides:d.slides.map(s=>s.id===key?{...s,...patch}:s)};const slide=editableSlide(d,key,fresh);return slide?{...d,benchEdits:{...d.benchEdits,[key]:{...slide,...patch}}}:d;}
+/** Copy one photo's look to every photo in the dump, placed or not. */
+export function copyLook(d:Dump,{fit,border,color,background,adjust,stamp}:Slide,fresh:Fresh):Dump{const look=(s:Slide):Slide=>({...s,fit,border,color,background,adjust:adjust&&structuredClone(adjust),stamp:stamp&&structuredClone(stamp)});return {...d,slides:d.slides.map(look),benchEdits:{...d.benchEdits,...Object.fromEntries((d.pool||[]).map(id=>[id,look(d.benchEdits?.[id]||fresh(id))]))}};}
+/** Swap the photo behind an edit for another one, keeping the edit. */
+export function replacePhoto(d:Dump,key:string,photoId:string):Dump{if(d.slides.some(s=>s.id===key))return {...d,slides:d.slides.map(s=>s.id===key?{...s,photoId}:s)};if(!(d.pool||[]).includes(key))return d;const {[key]:edit,...benchEdits}=d.benchEdits||{};return {...d,pool:d.pool!.map(id=>id===key?photoId:id),benchEdits:edit?{...benchEdits,[photoId]:{...edit,photoId}}:benchEdits};}
 export const POST_FULL=`A post holds up to ${POST_LIMIT} photos. Take one out of the posting order first.`;
 export const LOCKED_SHIFT='That would shift a locked photo. Unlock it on the dump screen first.';
 export const LOCKED_PHOTO='That photo is locked in place. Unlock it on the dump screen first.';

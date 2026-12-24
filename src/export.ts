@@ -1,13 +1,37 @@
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate';
-import {ratios,nativeOutputWidth} from './geometry';
+import exifr from 'exifr';
+import {ratios,nativeOutputWidth,canvasWidth} from './geometry';
+import {exifForEdit,insertExif} from './exif';
 import {validateExtras} from './validate';
 import {normalizeLibrary,POST_LIMIT} from './model';
 import {enrichLibrary, type Library,type Photo,type Slide,type Dump} from './db';
 import {renderPhoto,pristine} from './render';
 export {renderPhoto} from './render';
-export const toBlob=(canvas:HTMLCanvasElement)=>new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Image export failed')),'image/jpeg',.98));
+export const toBlob=(canvas:HTMLCanvasElement,quality=.98)=>new Promise<Blob>((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('Image export failed')),'image/jpeg',quality));
 export function download(blob:Blob,name:string){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-export async function exportDump(lib:Library,dump:Dump,quality:'instagram'|'maximum'|'originals'='instagram'){const files:File[]=[];for(const [i,s] of dump.slides.entries()){const p=lib.photos.find(p=>p.id===s.photoId)!;const stem=`${String(i+1).padStart(2,'0')}-${dump.name.replace(/[^a-z0-9]/gi,'-')}`;if(quality==='originals'||(quality==='maximum'&&pristine(p,s,dump))){files.push(new File([p.blob],stem+'.'+(p.name.split('.').pop()||'jpg'),{type:p.blob.type}));}else{files.push(new File([await toBlob(await renderPhoto(p,s,dump,quality==='maximum'?nativeOutputWidth(p.width,p.height,ratios[dump.shape],s.fit,s.border,s.adjust?.rotate,s.adjust?.straighten):1080))],stem+'.jpg',{type:'image/jpeg'}));}}return files;}
+export type ExportQuality='instagram'|'maximum'|'originals';
+/** Photos from phones often use colors outside sRGB. Editing those in an sRGB canvas would dull them. */
+async function hasWideColor(blob:Blob){try{const icc=await exifr.parse(blob,{tiff:false,xmp:false,icc:true});return /P3|2020|Adobe RGB|ProPhoto/i.test(icc?.ProfileDescription||'')}catch{return false}}
+async function renderEdited(photo:Photo,slide:Slide,dump:Dump,width:number,maximum:boolean){
+ const canvas=await renderPhoto(photo,slide,dump,width,false,maximum&&await hasWideColor(photo.blob)?'display-p3':'srgb');
+ const size=[canvas.width,canvas.height] as const,blob=await toBlob(canvas,maximum?1:.98);canvas.width=canvas.height=1;
+ const exif=exifForEdit(new Uint8Array(await photo.blob.arrayBuffer()),...size);
+ return exif?insertExif(new Uint8Array(await blob.arrayBuffer()),exif):blob;
+}
+/** `reduced` lists files that had to be made smaller than full resolution for this browser. */
+export async function exportDump(lib:Library,dump:Dump,quality:ExportQuality='instagram'){
+ const files:File[]=[],reduced:string[]=[];
+ for(const [i,s] of dump.slides.entries()){
+  const p=lib.photos.find(p=>p.id===s.photoId)!,stem=`${String(i+1).padStart(2,'0')}-${dump.name.replace(/[^a-z0-9]/gi,'-')}`;
+  if(quality==='originals'||(quality==='maximum'&&pristine(p,s,dump))){files.push(new File([p.blob],stem+'.'+(p.name.split('.').pop()||'jpg'),{type:p.blob.type}));continue}
+  const maximum=quality==='maximum',ratio=ratios[dump.shape],full=maximum?nativeOutputWidth(p.width,p.height,ratio,s.fit,s.border,s.adjust?.rotate,s.adjust?.straighten):1080;
+  let width=canvasWidth(full,ratio),data:Blob|Uint8Array<ArrayBuffer>|undefined;
+  // A phone can run out of memory on a big photo. Try smaller sizes, so one photo can't stop the whole export.
+  while(!data)try{data=await renderEdited(p,s,dump,width,maximum)}catch(e){if(width<=1080)throw e;width=Math.max(1080,Math.round(width*.7))}
+  const name=stem+'.jpg';if(width<full)reduced.push(name);files.push(new File([data],name,{type:'image/jpeg'}));
+ }
+ return {files,reduced};
+}
 export async function zipFiles(files:File[],name:string,folder?:string){const entries:Record<string,Uint8Array>={};for(const f of files)entries[(folder?folder+'/':'')+f.name]=new Uint8Array(await f.arrayBuffer());download(new Blob([zipSync(entries,{level:0}) as Uint8Array<ArrayBuffer>],{type:'application/zip'}),name);}
 export async function backup(lib:Library){const entries:Record<string,Uint8Array>={};for(const p of lib.photos){entries[`photos/${p.id}`]=new Uint8Array(await p.blob.arrayBuffer());entries[`thumbs/${p.id}`]=new Uint8Array(await p.thumb.arrayBuffer());}entries['library.json']=strToU8(JSON.stringify({version:2,profile:lib.profile,dumps:lib.dumps,photos:lib.photos.map(({blob,thumb,...p})=>({...p,type:blob.type}))}));download(new Blob([zipSync(entries,{level:0}) as Uint8Array<ArrayBuffer>],{type:'application/zip'}),'dumpmaker-backup.zip');}
 export async function restore(file:File):Promise<Library>{
