@@ -92,3 +92,11 @@
 .pool-strip-photos button{padding:0;border:0;border-radius:8px;overflow:hidden;min-height:0;min-width:0;aspect-ratio:1;background:#eeebf2}
 .pool-strip-photos img{display:block;width:100%;height:100%;object-fit:cover}
 .pool-strip .text-button{display:inline-flex;align-items:center;gap:6px}
+/* Ordering mode: small two-column thumbnails in the pool and maybe pile, in a narrow left column */
+.ordering-columns{grid-template-columns:max-content minmax(0,1fr)}
+.ordering-left{width:max-content}
+.ordering-pile-grid{grid-template-columns:repeat(2,48px);gap:5px}
+.ordering-add{font-size:12px;padding:8px 6px;min-height:36px;white-space:normal;line-height:1.2}
+.ordering-left .ordering-empty{max-width:101px;padding:16px 2px}
+.ordering-placed-badge{min-width:18px;height:18px;padding:0 4px;font-size:10px;top:3px;left:3px}
+@media(min-width:720px){.ordering-pile-grid{grid-template-columns:repeat(2,60px)}.ordering-left .ordering-empty{max-width:125px}}
