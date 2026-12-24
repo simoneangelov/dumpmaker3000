@@ -8,6 +8,10 @@ export function placement(sw:number,sh:number,w:number,h:number,fit:'cover'|'con
  return {x:(w-dw)*x/100,y:h*border+(innerH-dh)*y/100,w:dw,h:dh,clipY:h*border,clipH:innerH};
 }
 export function nativeOutputWidth(width:number,height:number,ratio:number,fit:'cover'|'contain',border:number,rotation=0,straighten=0){const [w,h]=rotation%180?[height,width]:[width,height];const framed=h*ratio/(1-2*border);const zoom=1+Math.abs(Math.sin(straighten*Math.PI/180))*.7;return Math.max(1,Math.round((fit==='contain'?Math.max(w,framed):Math.min(w,framed))/zoom));}
+/** The largest canvas we ask a browser for. Big enough for an edited 48MP phone photo. */
+export const MAX_SIDE=16384,MAX_PIXELS=8192*8192;
+/** Narrows an export so its canvas stays within those limits. */
+export function canvasWidth(width:number,ratio:number){const height=width/ratio;return Math.floor(width*Math.min(1,MAX_SIDE/width,MAX_SIDE/height,Math.sqrt(MAX_PIXELS/(width*height))*.9999))}
 const commonRatios:[number,string][]=[[1,'1:1'],[4/3,'4:3'],[3/2,'3:2'],[16/9,'16:9'],[1.91,'1.91:1'],[3/4,'3:4'],[2/3,'2:3'],[9/16,'9:16'],[4/5,'4:5'],[5/4,'5:4']];
 export function ratioLabel(r:number){const hit=commonRatios.find(([v])=>Math.abs(v-r)/v<.02);return hit?hit[1]:`${r.toFixed(2)}:1`}
 // Plain-language explanation of what the post shape does to one photo.
