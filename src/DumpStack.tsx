@@ -1,6 +1,6 @@
 import {Check,Layers} from 'lucide-react';
 import type {Dump,Photo} from './db';
-import {Thumb} from './OrderingMode';
+import {Thumb} from './photoDrag';
 /** A closed dump in the photo bank: its photos piled up, opener on top, with the dump's name. */
 export function DumpStack({dump,photos,count,tone,selected,open}:{dump:Dump;photos:Photo[];count:string;tone:string;selected:number;open:()=>void}){
  const top=photos.find(p=>p.id===dump.slides[0]?.photoId)||photos[0];
