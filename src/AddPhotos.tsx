@@ -3,7 +3,7 @@ import {Check,Plus,X} from 'lucide-react';
 import {newSlide,type Dump,type Library,type Photo} from './db';
 import {PostList} from './PostList';
 import {DragGhost,Thumb,useFullScreen,usePhotoDrag} from './photoDrag';
-import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,takeOut,DUMP_LIMIT,LOCKED_SHIFT,LOCKED_PHOTO} from './model';
+import {buzz,inDump,leftOutNote,moveToWaiting,placeInPost,reorderSlides,takenBy,takeOut,addToDump,overflowNote,dumpSize,POST_LIMIT,POST_FULL,LOCKED_SHIFT,LOCKED_PHOTO} from './model';
 import {orderPhotos,type PhotoOrder} from './photoOrder';
 
 type Props={lib:Library;dump:Dump;to:'lineup'|'bench';photoOrder:PhotoOrder;setPhotoOrder:(o:PhotoOrder)=>void;update:(fn:(d:Dump)=>Dump)=>void;notify:(s:string)=>void;close:()=>void;fromPhone:()=>void};
@@ -28,9 +28,12 @@ export function AddPhotos({lib,dump,to,photoOrder,setPhotoOrder,update,notify,cl
  function add(id:string,index=dump.slides.length){
   if(maybe){update(d=>({...d,bench:[...(d.bench||[]).filter(x=>x!==id),id]}))}
   else{
-   if(dump.slides.length>=DUMP_LIMIT){notify('A dump holds up to 20 photos. Take one out first.');return}
-   const next=placeInPost(dump,id,index,newSlide(id));
+   const full=dump.slides.length>=POST_LIMIT;
+   if(full&&inDump(dump,id)){notify(POST_FULL);return}
+   const next=full?addToDump(dump,[id],newSlide):placeInPost(dump,id,index,newSlide(id));
    if(!next){notify(LOCKED_SHIFT);return}
+   // Say it once, when the first photo goes past the limit. The heading on the right explains the rest.
+   if(full&&!unplaced.length)notify(overflowNote(dump,1));
    if(bench.includes(id))wereMaybes.current.add(id);
    update(()=>next);
   }
@@ -73,10 +76,11 @@ export function AddPhotos({lib,dump,to,photoOrder,setPhotoOrder,update,notify,cl
     <div className="ordering-scroll">{maybes.length?<ol className="ordering-list">{maybes.map(p=>row(p,'maybe'))}</ol>:empty}</div>
    </section>
    :<section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="In this dump">
-    <h3>In this dump <small>{dump.slides.length}/{DUMP_LIMIT}</small></h3>
+    <h3>In this dump <small>{dumpSize(dump)}</small></h3>
     <div className="ordering-scroll">
+     {!!placedAt.size&&<h4>Posting order <small>{dump.slides.length}/{POST_LIMIT}</small></h4>}
      {!!placedAt.size&&<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} takeOut={remove} takeOutLabel={n=>`Take photo ${n} out of the dump`} icon={<X size={15}/>}/>}
-     {!!unplaced.length&&<div className="add-unplaced"><h4>Not in the posting order yet <small>{unplaced.length}</small></h4><ol className="ordering-list">{unplaced.map(p=>row(p,'unplaced'))}</ol></div>}
+     {!!unplaced.length&&<div className="add-unplaced"><h4>Extras, not in the post <small>{unplaced.length}</small></h4><ol className="ordering-list">{unplaced.map(p=>row(p,'unplaced'))}</ol></div>}
      {!placedAt.size&&!unplaced.length&&empty}
     </div>
    </section>}

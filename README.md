@@ -24,7 +24,7 @@ npm run preview
 
 - Multiple dumps, a shared photo library, and an unassigned “maybe” pile.
 - Multiple-image import; unsupported images report an error.
-- Up to 20 photos per dump, stable slide IDs, desktop drag ordering and mobile-accessible move buttons.
+- Any number of photos per dump. The posting order (what previews and exports use) holds up to 20; the rest wait in the dump's pool. Stable slide IDs, desktop drag ordering and mobile-accessible move buttons.
 - A photo belongs to one dump at a time: photos another dump already has cannot be added again (maybe piles do not count).
 - Move selected photos between dumps, individual replacement, cover/contain, crop positioning, adjustable white/black bars, and batch framing.
 - 3:4, 4:5, square and landscape output; swipeable feed and profile-grid previews.

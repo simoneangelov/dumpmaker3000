@@ -29,7 +29,16 @@ const listKey=(w:Waiting)=>w==='pool'?'pool':'bench';
 export function placeInPost(d:Dump,photoId:string,index:number,fresh:Slide):Dump|null{if(d.slides.some(s=>s.photoId===photoId))return d;const slides=[...d.slides];slides.splice(Math.max(0,Math.min(index,slides.length)),0,d.benchEdits?.[photoId]||fresh);if(lockedShifted(d.slides,slides))return null;const {[photoId]:_,...benchEdits}=d.benchEdits||{};return {...d,slides,pool:(d.pool||[]).filter(id=>id!==photoId),bench:(d.bench||[]).filter(id=>id!==photoId),benchEdits};}
 /** Move a photo to the top of the pool or maybe pile. If it was in the posting order it comes out, keeping its edits. */
 export function moveToWaiting(d:Dump,photoId:string,to:Waiting):Dump{const slide=d.slides.find(s=>s.photoId===photoId);const base={...d,pool:(d.pool||[]).filter(id=>id!==photoId),bench:(d.bench||[]).filter(id=>id!==photoId)};if(!slide&&!(d.pool||[]).includes(photoId)&&!(d.bench||[]).includes(photoId))return d;const next={...base,slides:d.slides.filter(s=>s.photoId!==photoId),benchEdits:slide?{...d.benchEdits,[photoId]:slide}:d.benchEdits};next[listKey(to)]=[photoId,...next[listKey(to)]];return next;}
-export const DUMP_LIMIT=20;
+/** Instagram's limit for one post, so the posting order stops here. The dump itself has no limit: the rest wait in its pool. */
+export const POST_LIMIT=20;
+export const dumpSize=(d:Dump)=>d.slides.length+(d.pool||[]).length;
+/** Add photos to a dump: to the end of the posting order while it has room, then to the pool. Reuses any edits the dump kept for them. */
+export function addToDump(d:Dump,photoIds:string[],fresh:(photoId:string)=>Slide):Dump{const ids=[...new Set(photoIds)].filter(id=>!d.slides.some(s=>s.photoId===id)),room=Math.max(0,POST_LIMIT-d.slides.length),placed=ids.slice(0,room),waiting=ids.slice(room),pool=(d.pool||[]).filter(id=>!placed.includes(id));return {...d,slides:[...d.slides,...placed.map(id=>d.benchEdits?.[id]||fresh(id))],pool:[...pool,...waiting.filter(id=>!pool.includes(id))],bench:(d.bench||[]).filter(id=>!ids.includes(id)),benchEdits:Object.fromEntries(Object.entries(d.benchEdits||{}).filter(([id])=>!placed.includes(id)))};}
+/** Says where photos went when adding `count` more goes past the post limit. Empty when they all fit. */
+export function overflowNote(d:Dump,count:number){const extra=count-Math.max(0,POST_LIMIT-d.slides.length);return extra<=0?'':`The posting order is full at ${POST_LIMIT}, so ${extra===1?'1 photo is':`${extra} photos are`} waiting in the dump’s pool.`;}
+/** Switch to a saved posting order. Photos it doesn't use wait in the pool, keeping their edits. */
+export function restoreOrder(d:Dump,slides:Slide[],shape:Dump['shape']):Dump{const used=new Set(slides.map(s=>s.photoId)),out=d.slides.filter(s=>!used.has(s.photoId));return {...d,slides,shape,pool:[...out.map(s=>s.photoId),...(d.pool||[]).filter(id=>!used.has(id))],bench:(d.bench||[]).filter(id=>!used.has(id)),benchEdits:{...d.benchEdits,...Object.fromEntries(out.map(s=>[s.photoId,s]))}};}
+export const POST_FULL=`A post holds up to ${POST_LIMIT} photos. Take one out of the posting order first.`;
 export const LOCKED_SHIFT='That would shift a locked photo. Unlock it on the dump screen first.';
 export const LOCKED_PHOTO='That photo is locked in place. Unlock it on the dump screen first.';
 /** Take a photo out of a dump completely, so it is only in the photo bank. Its edits are kept in case it is added back. */
