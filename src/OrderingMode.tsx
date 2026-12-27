@@ -1,5 +1,5 @@
 import {useState,type CSSProperties} from 'react';
-import {Plus,Undo2} from 'lucide-react';
+import {Plus} from 'lucide-react';
 import {newSlide,type Dump,type Library,type Photo} from './db';
 import {ratios} from './geometry';
 import {PostList} from './PostList';
@@ -26,16 +26,18 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props
   update(()=>next);buzz();
  }
  function unplace(photoId:string){if(dump.slides.find(s=>s.photoId===photoId)?.locked){notify(LOCKED_PHOTO);return}update(d=>moveToPool(d,photoId));buzz()}
+ function move(slideId:string,to:number){const next=reorderSlides(dump.slides,slideId,to);if(next===dump.slides){notify(LOCKED_SHIFT);return}update(d=>({...d,slides:next}));buzz()}
+ function toggleLock(slideId:string){update(d=>({...d,slides:d.slides.map(s=>s.id===slideId?{...s,locked:!s.locked}:s)}));buzz()}
  const {drag,target,hold,tapped}=usePhotoDrag((d,t)=>{
   if(t.zone!=='post')unplace(d.photo.id);
   else if(!d.slideId)place(d.photo.id,t.index!);
-  else{const next=reorderSlides(dump.slides,d.slideId,t.index!);if(next===dump.slides)notify(LOCKED_SHIFT);else{update(x=>({...x,slides:next}));buzz()}}
+  else move(d.slideId,t.index!);
  });
  const showInPost=(id:string)=>{document.querySelector(`[data-photo-id="${id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});setFlash(id);setTimeout(()=>setFlash(f=>f===id?'':f),900)};
  const tile=(p:Photo)=>{const at=placedAt.get(p.id),slide=at===undefined?undefined:slides[at];return <button key={p.id} className={'ordering-pile-tile'+(slide?' placed':'')+(drag?.photo.id===p.id?' lifted':'')} aria-label={slide?`${p.name} is number ${at!+1} in Staging`:`Add ${p.name} to the end of Staging`} onPointerDown={e=>{if(!slide?.locked)hold(e,p,'pool',slide?.id)}} style={{aspectRatio:String(ratios[dump.shape]),'--pos':slide?`${slide.x}% ${slide.y}%`:undefined} as CSSProperties} onClick={()=>{if(!tapped())return;if(slide)showInPost(p.id);else place(p.id,dump.slides.length)}}><Thumb photo={p}/>{slide&&<span className="ordering-placed-badge">{at!+1}</span>}</button>};
  const ready=(z:string)=>target?.zone===z?' drop-ready':'';
  return <div className={'ordering-mode'+(drag?' dragging':'')} role="dialog" aria-modal="true" aria-label="Ordering mode" onContextMenu={e=>e.preventDefault()}>
-  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into Staging, or tap it to add it to the end. In Staging, drag the handle to reorder, or tap a photo to edit it.</p></div><button className="primary" onClick={close}>Done</button></header>
+  <header className="ordering-header"><div><h2>Ordering mode</h2><p>Hold a photo and drag it into Staging, or tap it to add it to the end. In Staging, drag the handle to reorder, lock a photo to keep its place, or tap it to edit.</p></div><button className="primary" onClick={close}>Done</button></header>
   <div className="ordering-columns">
    <div className="ordering-left">
     <section className={'ordering-pile ordering-pool'+ready('pool')} data-zone="pool" aria-label="Dump pool">
@@ -49,7 +51,7 @@ export function OrderingMode({lib,dump,update,notify,close,addPhotos,edit}:Props
    <section className={'ordering-dump'+ready('post')} data-zone="post" aria-label="Staging">
     <h3>Staging <small>{dump.slides.length}/{POST_LIMIT}</small></h3>
     <div className="ordering-scroll">
-     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} edit={id=>{if(tapped())edit(id)}} takeOut={id=>unplace(id)} takeOutLabel={n=>`Take photo ${n} out of Staging`} icon={<Undo2 size={15}/>}/>
+     {slides.length?<PostList dump={dump} photos={lib.photos} drag={drag} target={target} flash={flash} hold={hold} edit={id=>{if(tapped())edit(id)}} takeOut={unplace} toggleLock={toggleLock} move={move}/>
      :<p className="ordering-empty">Drag photos here in the order you'll post them, or tap one on the left.</p>}
     </div>
    </section>

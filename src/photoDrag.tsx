@@ -28,7 +28,9 @@ export function usePhotoDrag(onDrop:(drag:Drag,target:NonNullable<Target>)=>void
   const zone=el.dataset.zone!;
   if(zone!=='post')return zone===d.from?null:{zone};
   const items=[...el.querySelectorAll<HTMLElement>('[data-slide-id]')].filter(i=>i.dataset.slideId!==d.slideId);
-  return {zone,index:items.filter(i=>{const r=i.getBoundingClientRect();return r.top+r.height/2<y}).length};
+  // On wide screens the cards wrap into rows, so within a row the drop position goes by left and right.
+  const list=el.querySelector('.ordering-list'),wraps=!!list&&getComputedStyle(list).gridTemplateColumns.includes(' ');
+  return {zone,index:items.filter(i=>{const r=i.getBoundingClientRect();return wraps?r.bottom<y||(r.top<=y&&r.left+r.width/2<x):r.top+r.height/2<y}).length};
  }
  function edgeScroll(x:number,y:number){const el=under(x,y,'.ordering-scroll');if(!el)return;const r=el.getBoundingClientRect(),edge=48;if(y<r.top+edge)el.scrollTop-=Math.ceil((r.top+edge-y)/4);else if(y>r.bottom-edge)el.scrollTop+=Math.ceil((y-(r.bottom-edge))/4)}
  // Keep scrolling while a held photo sits near the top or bottom of a list.
@@ -48,7 +50,7 @@ export function usePhotoDrag(onDrop:(drag:Drag,target:NonNullable<Target>)=>void
  });
  /** Touch: hold briefly to pick a photo up, so a quick swipe still scrolls. Mouse, or a drag handle (`now`): drag as soon as it moves. */
  function hold(e:ReactPointerEvent<HTMLElement>,photo:Photo,from:string,slideId?:string,now=false){
-  if(e.button!==0||(e.target as HTMLElement).closest('.ordering-send-back'))return;
+  if(e.button!==0||(!now&&(e.target as HTMLElement).closest('.ordering-send-back,.ordering-controls')))return;
   suppressClick.current=false;
   const size=Math.min(96,e.currentTarget.getBoundingClientRect().width);
   const start=()=>{if(!pending.current)return;clearTimeout(pending.current.timer);const d={photo,slideId,from,x:pending.current.x,y:pending.current.y,size};pending.current=null;dragRef.current=d;setDrag(d);buzz()};
