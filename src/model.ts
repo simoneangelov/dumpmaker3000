@@ -41,7 +41,7 @@ export function copyLook(d:Dump,{fit,border,color,background,adjust,stamp}:Slide
 /** Swap the photo behind an edit for another one, keeping the edit. */
 export function replacePhoto(d:Dump,key:string,photoId:string):Dump{if(d.slides.some(s=>s.id===key))return {...d,slides:d.slides.map(s=>s.id===key?{...s,photoId}:s)};if(!(d.pool||[]).includes(key))return d;const {[key]:edit,...benchEdits}=d.benchEdits||{};return {...d,pool:d.pool!.map(id=>id===key?photoId:id),benchEdits:edit?{...benchEdits,[photoId]:{...edit,photoId}}:benchEdits};}
 export const POST_FULL=`A post holds up to ${POST_LIMIT} photos. Take one out of Staging first.`;
-export const LOCKED_SHIFT='That would shift a locked photo. Unlock it on the dump screen first.';
-export const LOCKED_PHOTO='That photo is locked in place. Unlock it on the dump screen first.';
+export const LOCKED_SHIFT='That would shift a locked photo. Unlock it first.';
+export const LOCKED_PHOTO='That photo is locked in place. Tap Order pics and unlock it first.';
 /** Take a photo out of a dump completely, so it is only in the photo bank. Its edits are kept in case it is added back. */
 export function takeOut(d:Dump,photoId:string):Dump{const slide=d.slides.find(s=>s.photoId===photoId);return {...d,slides:d.slides.filter(s=>s.photoId!==photoId),pool:(d.pool||[]).filter(id=>id!==photoId),benchEdits:slide?{...d.benchEdits,[photoId]:slide}:d.benchEdits};}
