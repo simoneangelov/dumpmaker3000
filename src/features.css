@@ -171,3 +171,26 @@
 .ordering-photo-slot{flex:1 1 auto;align-self:stretch;min-width:0;container-type:size;display:flex;align-items:center}
 .ordering-item .ordering-photo-slot .ordering-photo{height:auto;max-width:none;width:min(100cqw,calc(100cqh * var(--r)));aspect-ratio:var(--r)}
 .ordering-pile-tile img{object-position:var(--pos,50% 50%)}
+
+/* Offer to replace originals after uploading edited photos. */
+.modal-backdrop:has(.replace-modal){z-index:45} /* above ordering mode and Add photos */
+.replace-list{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+.replace-list li{display:grid;gap:12px}
+.replace-list li:not(:only-child){padding:12px;border:1px solid #e7deee;border-radius:14px}
+.replace-list li.chosen{border-color:#7860d9}
+.replace-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;color:#7759ae}
+.replace-pair figure{margin:0;min-width:0}
+.replace-pair figure>div{display:grid;place-items:center;background:#f3eff7;border-radius:10px;overflow:hidden}
+.replace-pair img{max-width:100%;max-height:min(230px,30dvh);display:block}
+.replace-pair figcaption{display:grid;gap:2px;margin-top:6px;font-size:13px;color:#282932}
+.replace-pair small,.replace-others small{font-size:12px;color:#756a80;overflow-wrap:anywhere}
+.replace-others>div{display:flex;gap:8px;margin-top:6px}
+.replace-others button{width:60px;height:60px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden}
+.replace-others button[aria-pressed=true]{border-color:#7860d9}
+.replace-others img{width:100%;height:100%;object-fit:cover}
+.replace-list .check-label{margin:0;min-height:44px}
+.replace-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:#fafafd;padding-top:10px}
+.replace-actions:after{content:'';position:absolute;top:100%;left:0;right:0;height:40px;background:#fafafd} /* covers the dialog's padding while the list scrolls */
+.replace-modal{overflow-x:hidden}
+.replace-actions button{min-height:46px;width:100%;margin:0}
+.toast .toast-undo{font-weight:700;text-decoration:underline;padding:8px;width:auto}

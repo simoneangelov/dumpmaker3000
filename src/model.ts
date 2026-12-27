@@ -45,3 +45,13 @@ export const LOCKED_SHIFT='That would shift a locked photo. Unlock it first.';
 export const LOCKED_PHOTO='That photo is locked in place. Tap Order pics and unlock it first.';
 /** Take a photo out of a dump completely, so it is only in the photo bank. Its edits are kept in case it is added back. */
 export function takeOut(d:Dump,photoId:string):Dump{const slide=d.slides.find(s=>s.photoId===photoId);return {...d,slides:d.slides.filter(s=>s.photoId!==photoId),pool:(d.pool||[]).filter(id=>id!==photoId),benchEdits:slide?{...d.benchEdits,[photoId]:slide}:d.benchEdits};}
+/** Put an uploaded edit in the place of the photo it came from. It takes over the original's id, so its dump, Staging position, lock, frame and notes all stay. */
+export function replaceOriginal(lib:Library,originalId:string,newId:string):Library{
+ const original=lib.photos.find(p=>p.id===originalId),fresh=lib.photos.find(p=>p.id===newId);if(!original||!fresh||original===fresh)return lib;
+ // Editors sometimes drop the capture date. Keep the original's dates, so the photo also stays put when sorted by time.
+ const merged:Photo={...fresh,id:originalId,added:original.added,captured:original.captured||fresh.captured,modified:original.modified??(original.blob as File).lastModified,stack:original.stack,profileOnly:original.profileOnly};
+ // The upload went into a dump, but the original was only in All photos: the edit goes where the user was adding it.
+ const free=!takenBy(lib.dumps,originalId);
+ const dumps=free?lib.dumps.map(d=>!inDump(d,newId)?d:{...d,slides:d.slides.map(s=>s.photoId===newId?{...s,photoId:originalId}:s),pool:(d.pool||[]).map(id=>id===newId?originalId:id)}):lib.dumps;
+ return cleanReferences({...lib,dumps,photos:lib.photos.map(p=>p===original?merged:p)},[newId]);
+}
