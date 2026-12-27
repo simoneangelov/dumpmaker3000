@@ -53,7 +53,7 @@ The host should serve unknown GET navigation routes as `index.html`. The POST sh
 
 ## December workflow update
 
-The app now includes an All photos view, a per-dump dump pool and Staging, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, arbitrary locked positions, session undo/redo for local changes (server revocation is irreversible), named versions and numbered order entry. Locks constrain manual reordering; explicit version restoration restores that saved state.
+The app now includes an All photos view, a per-dump dump pool and Staging, one expandable stack per dump in All photos, optional grouping of similar shots (difference hash + mean RGB), 2–4-photo comparison, tap-to-insert slots, touch drag handles, bulk copy/move, arbitrary locked positions, session undo/redo for local changes (server revocation is irreversible). Locks constrain manual reordering. Accepting a friend's order keeps the previous one for comparison under Versions in Preview.
 
 Previews include swipe, strip, contact sheet, profile, contextual feed, slideshow, version comparison and light/dark backgrounds. Profile previews use an optional locally stored screenshot: manually select the vertical extent of a three-column, three-row grid. Cover tryouts use the dump's photos. No Instagram API or account access is needed. Existing feed neighbors are placeholders.
 
